@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster Pro — Elite Typing Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ============================================
+           ROOT VARIABLES & DESIGN SYSTEM
+        ============================================ */
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8B85FF;
+            --primary-dark: #4A42D4;
+            --secondary: #FF6584;
+            --accent: #43E97B;
+            --accent-2: #F7971E;
+            --accent-3: #00C6FF;
+            --bg-deep: #0A0A0F;
+            --bg-card: #12121A;
+            --bg-elevated: #1A1A2E;
+            --bg-surface: #16213E;
+            --text-primary: #F0F0FF;
+            --text-secondary: #A0A0C0;
+            --text-muted: #606080;
+            --border: rgba(108, 99, 255, 0.2);
+            --border-hover: rgba(108, 99, 255, 0.5);
+            --correct: #43E97B;
+            --incorrect: #FF6584;
+            --current: #FFD700;
+            --glow-primary: 0 0 40px rgba(108, 99, 255, 0.4);
+            --glow-accent: 0 0 40px rgba(67, 233, 123, 0.4);
+            --glow-secondary: 0 0 40px rgba(255, 101, 132, 0.4);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* ============================================
+           RESET & BASE
+        ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ============================================
+           ANIMATED BACKGROUND
+        ============================================ */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #6C63FF, transparent);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #FF6584, transparent);
+            bottom: -150px;
+            right: -150px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #43E97B, transparent);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+
+        .orb-4 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #00C6FF, transparent);
+            top: 30%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.05); }
+            50% { transform: translate(-20px, 40px) scale(0.95); }
+            75% { transform: translate(40px, 20px) scale(1.02); }
+        }
+
+        /* Grid pattern */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: 
+                linear-gradient(rgba(108, 99, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108, 99, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* ============================================
+           LAYOUT WRAPPER
+        ============================================ */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* ============================================
+           HEADER / NAVBAR
+        ============================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--glow-primary);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(108, 99, 255, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(108, 99, 255, 0.8); }
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F0F0FF, #6C63FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(67, 233, 123, 0.1);
+            border: 1px solid rgba(67, 233, 123, 0.3);
+            padding: 2px 8px;
+            border-radius: 20px;
+            letter-spacing: 2px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(18, 18, 26, 0.8);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 6px;
+        }
+
+        .nav-tab {
+            padding: 10px 24px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: none;
+            background: transparent;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .nav-tab .tab-icon {
+            font-size: 13px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle, .settings-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 16px;
+        }
+
+        .theme-toggle:hover, .settings-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        /* ============================================
+           MAIN CONTENT
+        ============================================ */
+        main {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           HERO SECTION
+        ============================================ */
+        .hero {
+            text-align: center;
+            padding: 60px 0 40px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(108, 99, 255, 0.1);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--primary-light);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .hero-title .line-1 {
+            display: block;
+            color: var(--text-primary);
+        }
+
+        .hero-title .line-2 {
+            display: block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease-in-out infinite;
+            background-size: 200%;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-sub {
+            font-size: 16px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ============================================
+           QUICK STATS BAR
+        ============================================ */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-card:nth-child(1) { --gradient: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+        .stat-card:nth-child(2) { --gradient: linear-gradient(90deg, var(--accent), #38f9d7); }
+        .stat-card:nth-child(3) { --gradient: linear-gradient(90deg, var(--secondary), #f093fb); }
+        .stat-card:nth-child(4) { --gradient: linear-gradient(90deg, var(--accent-3), #4facfe); }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .stat-card:nth-child(1) .stat-icon { background: rgba(108, 99, 255, 0.15); color: var(--primary-light); }
+        .stat-card:nth-child(2) .stat-icon { background: rgba(67, 233, 123, 0.15); color: var(--accent); }
+        .stat-card:nth-child(3) .stat-icon { background: rgba(255, 101, 132, 0.15); color: var(--secondary); }
+        .stat-card:nth-child(4) .stat-icon { background: rgba(0, 198, 255, 0.15); color: var(--accent-3); }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ============================================
+           TAB SECTIONS
+        ============================================ */
+        .tab-section {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           MODE SELECTOR
+        ============================================ */
+        .mode-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .mode-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-right: 4px;
+        }
+
+        .mode-btn {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .mode-btn.active {
+            background: rgba(108, 99, 255, 0.15);
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+
+        .divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border);
+            margin: 0 8px;
+        }
+
+        /* ============================================
+           TYPING AREA
+        ============================================ */
+        .typing-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .typing-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.03) 0%, transparent 50%, rgba(255, 101, 132, 0.03) 100%);
+            pointer-events: none;
+        }
+
+        /* Live metrics inside typing area */
+        .live-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .live-metric {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .live-metric.highlighted {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.05);
+        }
+
+        .live-metric-value {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .live-metric-value.wpm-value {
+            background: linear-gradient(135deg, var(--accent), #38f9d7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .live-metric-value.acc-value {
+            background: linear-gradient(135deg, var(--primary-light), #c471ed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .live-metric-value.err-value {
+            background: linear-gradient(135deg, var(--secondary), #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .live-metric-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Timer display */
+        .timer-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-circle {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+
+        .timer-svg {
+            width: 90px;
+            height: 90px;
+            transform: rotate(-90deg);
+        }
+
+        .timer-track {
+            fill: none;
+            stroke: rgba(108, 99, 255, 0.15);
+            stroke-width: 4;
+        }
+
+        .timer-progress {
+            fill: none;
+            stroke: url(#timerGradient);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-number {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .timer-sub {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Quote / Text Display */
+        .text-display {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            line-height: 2;
+            margin-bottom: 24px;
+            padding: 28px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            position: relative;
+            min-height: 140px;
+            letter-spacing: 0.3px;
+            user-select: none;
+            cursor: text;
+            overflow: hidden;
+        }
+
+        .text-display::after {
+            content: 'Click here or press any key to start';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            font-family: var(--font-body);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .text-display.has-text::after {
+            display: none;
+        }
+
+        .char {
+            position: relative;
+            transition: color 0.1s ease;
+        }
+
+        .char.correct {
+            color: var(--correct);
+        }
+
+        .char.incorrect {
+            color: var(--incorrect);
+            text-decoration: underline;
+            text-decoration-color: var(--incorrect);
+        }
+
+        .char.current {
+            color: var(--current);
+            position: relative;
+        }
+
+        .char.current::before {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--current);
+            border-radius: 2px;
+            animation: cursorBlink 0.8s ease-in-out infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .char.untyped {
+            color: var(--text-muted);
+        }
+
+        /* Input field (hidden) */
+        .typing-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        /* Practice Input (visible textarea) */
+        .practice-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--text-primary);
+            resize: none;
+            height: 120px;
+            outline: none;
+            transition: var(--transition);
+            line-height: 1.8;
+        }
+
+        .practice-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+        }
+
+        .practice-input::placeholder {
+            color: var(--text-muted);
+            font-family: var(--font-body);
+        }
+
+        /* ============================================
+           CONTROL BUTTONS
+        ============================================ */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 28px;
+            border-radius: var(--radius-xl);
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: rgba(255, 101, 132, 0.1);
+            color: var(--secondary);
+            border: 1px solid rgba(255, 101, 132, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 101, 132, 0.2);
+            border-color: var(--secondary);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43E97B, #38F9D7);
+            color: #0A0A0F;
+            box-shadow: 0 4px 20px rgba(67, 233, 123, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(67, 233, 123, 0.5);
+        }
+
+        .controls-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Keyboard shortcut badge */
+        .kbd {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+
+        /* ============================================
+           PROGRESS BAR
+        ============================================ */
+        .progress-bar-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+        }
+
+        .progress-pct {
+            font-size: 12px;
+            color: var(--primary-light);
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        .progress-track {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+            width: 0%;
+        }
+
+        /* ============================================
+           RESULTS PANEL
+        ============================================ */
+        .results-panel {
+            display: none;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            margin-top: 20px;
+            animation: resultsReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes resultsReveal {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .results-panel.visible {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .results-emoji {
+            font-size: 56px;
+            margin-bottom: 12px;
+            display: block;
+            animation: bounceIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes bounceIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .results-title {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .results-sub {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .result-card {
+            text-align: center;
+            padding: 28px 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+        }
+
+        .result-card.wpm-card::before { background: var(--accent); }
+        .result-card.acc-card::before { background: var(--primary); }
+        .result-card.time-card::before { background: var(--accent-2); }
+        .result-card.err-card::before { background: var(--secondary); }
+        .result-card.chars-card::before { background: var(--accent-3); }
+        .result-card.score-card::before { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+
+        .result-card-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .result-card-value {
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .wpm-card .result-card-value { color: var(--accent); }
+        .acc-card .result-card-value { color: var(--primary-light); }
+        .time-card .result-card-value { color: var(--accent-2); }
+        .err-card .result-card-value { color: var(--secondary); }
+        .chars-card .result-card-value { color: var(--accent-3); }
+        .score-card .result-card-value { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-card-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: var(--font-mono);
+        }
+
+        /* WPM Chart */
+        .wpm-chart-wrapper {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .chart-area {
+            height: 160px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 16px;
+            gap: 4px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+            border-radius: 4px 4px 0 0;
+            min-height: 4px;
+            transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            background: linear-gradient(180deg, var(--accent), var(--primary));
+        }
+
+        .chart-bar::after {
+            content: attr(data-wpm) ' WPM';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--accent);
+            white-space: nowrap;
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+            margin-bottom: 4px;
+        }
+
+        .chart-bar:hover::after {
+            opacity: 1;
+        }
+
+        /* ============================================
+           PRACTICE MODE SPECIFIC
+        ============================================ */
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .lesson-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lesson-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--glow-primary);
+        }
+
+        .lesson-card.selected {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .lesson-card.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .lesson-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border);
+        }
+
+        .lesson-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .lesson-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .lesson-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .lesson-stars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .star {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .star.filled {
+            color: var(--accent-2);
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Virtual Keyboard */
+        .keyboard-wrapper {
+            margin-top: 24px;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .key-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .key {
+            min-width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            cursor: default;
+            position: relative;
+            border-bottom-width: 3px;
+            padding: 0 8px;
+        }
+
+        .key:hover {
+            background: rgba(108, 99, 255, 0.1);
+            border-color: rgba(108, 99, 255, 0.3);
+            color: var(--primary-light);
+        }
+
+        .key.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: white;
+            transform: translateY(2px);
+            box-shadow: 0 0 20px rgba(108, 99, 255, 0.6);
+            border-bottom-width: 1px;
+        }
+
+        .key.highlighted {
+            background: rgba(67, 233, 123, 0.15);
+            border-color: rgba(67, 233, 123, 0.5);
+            color: var(--accent);
+            animation: keyPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes keyPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(67, 233, 123, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(67, 233, 123, 0.7); }
+        }
+
+        .key.wide-1 { min-width: 60px; }
+        .key.wide-2 { min-width: 80px; }
+        .key.wide-3 { min-width: 100px; }
+        .key.space-bar { min-width: 300px; }
+        .key.finger-1 { border-top: 2px solid #FF6584; }
+        .key.finger-2 { border-top: 2px solid #F7971E; }
+        .key.finger-3 { border-top: 2px solid #43E97B; }
+        .key.finger-4 { border-top: 2px solid #00C6FF; }
+        .key.finger-5 { border-top: 2px solid #6C63FF; }
+
+        /* ============================================
+           LEADERBOARD / HISTORY
+        ============================================ */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            border-color: var(--border-hover);
+            transform: translateX(4px);
+        }
+
+        .history-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA500); color: #0A0A0F; }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0, #A8A8A8); color: #0A0A0F; }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32, #A0522D); color: white; }
+        .rank-other { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); }
+
+        .history-wpm {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 80px;
+        }
+
+        .history-wpm::after {
+            content: ' WPM';
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .history-details {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+        }
+
+        .history-detail {
+            text-align: center;
+        }
+
+        .history-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .history-detail-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* ============================================
+           SETTINGS MODAL
+        ============================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            width: 90%;
+            max-width: 560px;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .modal-overlay.open .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .settings-group {
+            margin-bottom: 28px;
+        }
+
+        .settings-group-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            font-family: var(--font-mono);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .setting-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 26px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--text-muted);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: rgba(108, 99, 255, 0.3);
+            border-color: var(--primary);
+        }
+
+        .toggle input:checked + .toggle-slider::before {
+            transform: translate(22px, -50%);
+            background: var(--primary);
+        }
+
+        /* Range Slider */
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            width: 120px;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+        }
+
+        .range-value {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--primary-light);
+            min-width: 30px;
+        }
+
+        /* ============================================
+           NOTIFICATIONS / TOAST
+        ============================================ */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 280px;
+            animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            animation: toastProgress 3s linear forwards;
+        }
+
+        @keyframes toastProgress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.success {
+            background: rgba(67, 233, 123, 0.15);
+            border: 1px solid rgba(67, 233, 123, 0.4);
+            color: var(--accent);
+        }
+
+        .toast.error {
+            background: rgba(255, 101, 132, 0.15);
+            border: 1px solid rgba(255, 101, 132, 0.4);
+            color: var(--secondary);
+        }
+
+        .toast.info {
+            background: rgba(108, 99, 255, 0.15);
+            border: 1px solid rgba(108, 99, 255, 0.4);
+            color: var(--primary-light);
+        }
+
+        /* ============================================
+           WORD COUNTER ROW
+        ============================================ */
+        .word-counter-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .word-count-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .word-count-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .word-count-btn.active { background: rgba(108, 99, 255, 0.15); border-color: var(--primary); color: var(--primary-light); }
+
+        /* ============================================
+           CHALLENGE PANEL
+        ============================================ */
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .challenge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .challenge-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .challenge-card.easy { border-color: rgba(67, 233, 123, 0.3); }
+        .challenge-card.easy::before { background: var(--accent); }
+        .challenge-card.easy:hover { box-shadow: 0 20px 40px rgba(67, 233, 123, 0.2); }
+
+        .challenge-card.medium { border-color: rgba(247, 151, 30, 0.3); }
+        .challenge-card.medium::before { background: var(--accent-2); }
+        .challenge-card.medium:hover { box-shadow: 0 20px 40px rgba(247, 151, 30, 0.2); }
+
+        .challenge-card.hard { border-color: rgba(255, 101, 132, 0.3); }
+        .challenge-card.hard::before { background: var(--secondary); }
+        .challenge-card.hard:hover { box-shadow: 0 20px 40px rgba(255, 101, 132, 0.2); }
+
+        .challenge-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .easy .challenge-badge { background: rgba(67, 233, 123, 0.15); color: var(--accent); }
+        .medium .challenge-badge { background: rgba(247, 151, 30, 0.15); color: var(--accent-2); }
+        .hard .challenge-badge { background: rgba(255, 101, 132, 0.15); color: var(--secondary); }
+
+        .challenge-icon { font-size: 36px; margin-bottom: 12px; }
+        .challenge-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .challenge-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+
+        /* ============================================
+           STREAK & ACHIEVEMENTS
+        ============================================ */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .achievement {
+            text-align: center;
+            padding: 20px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .achievement:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-hover);
+        }
+
+        .achievement.unlocked {
+            border-color: rgba(247, 151, 30, 0.4);
+            background: rgba(247, 151, 30, 0.05);
+        }
+
+        .achievement-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            filter: grayscale(1);
+        }
+
+        .achievement.unlocked .achievement-icon {
+            filter: none;
+            animation: iconBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes iconBounce {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .achievement-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .achievement.unlocked .achievement-name {
+            color: var(--accent-2);
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+            position: relative;
+        }
+
+        footer .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-light);
+        }
+
+        /* ============================================
+           SMOOTH PARTICLES (text particles on correct)
+        ============================================ */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            animation: particleFloat 1s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-60px) scale(0.5); }
+        }
+
+        /* ============================================
+           RESPONSIVE
+        ============================================ */
+        @media (max-width: 1024px) {
+            main { padding: 24px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .results-grid { grid-template-columns: repeat(2, 1fr); }
+            .challenge-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 12px 20px; }
+            .logo-badge { display: none; }
+            main { padding: 16px; }
+            .hero-title { font-size: 32px; }
+            .typing-container { padding: 24px; }
+            .live-metrics { grid-template-columns: repeat(2, 1fr); }
+            .text-display { font-size: 16px; }
+            .challenge-grid { grid-template-columns: 1fr; }
+            .results-grid { grid-template-columns: 1fr 1fr; }
+            .keyboard { display: none; }
+            .nav-tab span { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-bar { grid-template-columns: 1fr 1fr; }
+            .results-grid { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .controls-right { margin-left: 0; }
+        }
+
+        /* ============================================
+           UTILITY
+        ============================================ */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .gap-8 { gap: 8px; }
+        .mt-16 { margin-top: 16px; }
+        .mt-24 { margin-top: 24px; }
+        .mt-32 { margin-top: 32px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* Selection */
+        ::selection { background: rgba(108, 99, 255, 0.3); }
+
+        /* Focus visible */
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <!-- ===================== BACKGROUND ===================== -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <!-- ===================== TOAST ===================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===================== SETTINGS MODAL ===================== -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">⚙️ Settings</h2>
+                <button class="modal-close" id="closeModal"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">⌨️ Typing</div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Sound Effects</div>
+                        <div class="setting-desc">Play click sounds while typing</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Show Virtual Keyboard</div>
+                        <div class="setting-desc">Display keyboard with finger hints</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="keyboardToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Stop on Error</div>
+                        <div class="setting-desc">Block progress until error is fixed</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="stopOnErrorToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Confidence Mode</div>
+                        <div class="setting-desc">Cannot delete typed characters</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="confidenceToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Font Size</div>
+                        <div class="setting-desc">Adjust typing area font size</div>
+                    </div>
+                    <div class="range-control">
+                        <input type="range" class="range-slider" id="fontSizeRange" min="14" max="28" value="20">
+                        <span class="range-value" id="fontSizeValue">20px</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">🎨 Appearance</div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Smooth Caret</div>
+                        <div class="setting-desc">Animate caret position</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="smoothCaretToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <div class="setting-name">Particle Effects</div>
+                        <div class="setting-desc">Show particles on correct typing</div>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="particleToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MAIN WRAPPER ===================== -->
+    <div class="wrapper">
+
+        <!-- HEADER -->
+        <header>
+            <a href="#" class="logo">
+                <div class="logo-icon">⌨️</div>
+                <div>
+                    <div class="logo-text">TypeMaster Pro</div>
+                </div>
+                <span class="logo-badge">BETA</span>
+            </a>
+
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="practice">
+                    <i class="fas fa-graduation-cap tab-icon"></i>
+                    <span>Practice</span>
+                </button>
+                <button class="nav-tab" data-tab="test">
+                    <i class="fas fa-stopwatch tab-icon"></i>
+                    <span>Test</span>
+                </button>
+                <button class="nav-tab" data-tab="history">
+                    <i class="fas fa-chart-line tab-icon"></i>
+                    <span>Stats</span>
+                </button>
+            </nav>
+
+            <div class="nav-right">
+                <button class="settings-btn" id="settingsBtn" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN -->
+        <main>
+
+            <!-- HERO -->
+            <div class="hero">
+                <div class="hero-badge">✦ Elite Typing Platform</div>
+                <h1 class="hero-title">
+                    <span class="line-1">Master Your</span>
+                    <span class="line-2">Typing Speed</span>
+                </h1>
+                <p class="hero-sub">Train smarter. Type faster. Dominate the keyboard. Real-time WPM, accuracy, and smart analytics.</p>
+            </div>
+
+            <!-- STATS BAR -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="bestWpmDisplay">0</div>
+                        <div class="stat-label">Best WPM</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="avgAccDisplay">0%</div>
+                        <div class="stat-label">Avg Accuracy</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="streakDisplay">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-keyboard"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalTestsDisplay">0</div>
+                        <div class="stat-label">Tests Taken</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== PRACTICE TAB ======== -->
+            <div class="tab-section active" id="practiceTab">
+                <div class="mode-selector">
+                    <span class="mode-label">Lesson</span>
+                    <button class="mode-btn active" data-lesson="home">🏠 Home Row</button>
+                    <button class="mode-btn" data-lesson="top">📐 Top Row</button>
+                    <button class="mode-btn" data-lesson="bottom">📉 Bottom Row</button>
+                    <button class="mode-btn" data-lesson="numbers">🔢 Numbers</button>
+                    <button class="mode-btn" data-lesson="symbols">✨ Symbols</button>
+                    <button class="mode-btn" data-lesson="words">📝 Common Words</button>
+                    <button class="mode-btn" data-lesson="sentences">📖 Sentences</button>
+                    <div class="divider"></div>
+                    <button class="mode-btn" data-lesson="custom">✏️ Custom Text</button>
+                </div>
+
+                <div class="typing-container" id="practiceContainer">
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-info">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-pct" id="practiceProgressPct">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="practiceProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Live Metrics -->
+                    <div class="live-metrics">
+                        <div class="live-metric highlighted">
+                            <div class="live-metric-value wpm-value" id="practiceWpm">0</div>
+                            <div class="live-metric-label">WPM</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value acc-value" id="practiceAcc">100%</div>
+                            <div class="live-metric-label">Accuracy</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value err-value" id="practiceErrors">0</div>
+                            <div class="live-metric-label">Errors</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value" id="practiceTime">0s</div>
+                            <div class="live-metric-label">Time</div>
+                        </div>
+                    </div>
+
+                    <!-- Text Display -->
+                    <div class="text-display has-text" id="practiceDisplay" tabindex="0"></div>
+
+                    <!-- Hidden Input -->
+                    <input type="text" class="typing-input" id="practiceInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+                    <!-- Controls -->
+                    <div class="controls">
+                        <button class="btn btn-primary" id="practiceStartBtn">
+                            <i class="fas fa-play"></i> Start Practice
+                        </button>
+                        <button class="btn btn-secondary" id="practiceRestartBtn">
+                            <i class="fas fa-redo"></i> Restart
+                        </button>
+                        <button class="btn btn-secondary" id="practiceNewTextBtn">
+                            <i class="fas fa-random"></i> New Text
+                        </button>
+                        <div class="controls-right">
+                            <span class="kbd">Tab</span>
+                            <span style="font-size:12px;color:var(--text-muted)">to restart</span>
+                        </div>
+                    </div>
+
+                    <!-- Virtual Keyboard -->
+                    <div class="keyboard-wrapper" id="keyboardWrapper">
+                        <div class="mt-24">
+                            <div class="section-title" style="font-family:var(--font-body); font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+                                <span>Virtual Keyboard</span>
+                                <span style="flex:1;height:1px;background:var(--border);display:block;margin-left:12px;"></span>
+                            </div>
+                        </div>
+                        <div class="keyboard" id="virtualKeyboard">
+                            <div class="key-row">
+                                <div class="key" data-key="`">`</div>
+                                <div class="key" data-key="1">1</div>
+                                <div class="key" data-key="2">2</div>
+                                <div class="key" data-key="3">3</div>
+                                <div class="key" data-key="4">4</div>
+                                <div class="key" data-key="5">5</div>
+                                <div class="key" data-key="6">6</div>
+                                <div class="key" data-key="7">7</div>
+                                <div class="key" data-key="8">8</div>
+                                <div class="key" data-key="9">9</div>
+                                <div class="key" data-key="0">0</div>
+                                <div class="key" data-key="-">-</div>
+                                <div class="key" data-key="=">=</div>
+                                <div class="key wide-3" data-key="Backspace">⌫</div>
+                            </div>
+                            <div class="key-row">
+                                <div class="key wide-2" data-key="Tab">Tab</div>
+                                <div class="key finger-4" data-key="q">Q</div>
+                                <div class="key finger-3" data-key="w">W</div>
+                                <div class="key finger-2" data-key="e">E</div>
+                                <div class="key finger-1" data-key="r">R</div>
+                                <div class="key finger-1" data-key="t">T</div>
+                                <div class="key finger-5" data-key="y">Y</div>
+                                <div class="key finger-5" data-key="u">U</div>
+                                <div class="key finger-2" data-key="i">I</div>
+                                <div class="key finger-3" data-key="o">O</div>
+                                <div class="key finger-4" data-key="p">P</div>
+                                <div class="key" data-key="[">[</div>
+                                <div class="key" data-key="]">]</div>
+                                <div class="key wide-1" data-key="\\">\</div>
+                            </div>
+                            <div class="key-row">
+                                <div class="key wide-2" data-key="CapsLock">Caps</div>
+                                <div class="key finger-4" data-key="a">A</div>
+                                <div class="key finger-3" data-key="s">S</div>
+                                <div class="key finger-2" data-key="d">D</div>
+                                <div class="key finger-1" data-key="f">F</div>
+                                <div class="key finger-1" data-key="g">G</div>
+                                <div class="key finger-5" data-key="h">H</div>
+                                <div class="key finger-5" data-key="j">J</div>
+                                <div class="key finger-2" data-key="k">K</div>
+                                <div class="key finger-3" data-key="l">L</div>
+                                <div class="key finger-4" data-key=";">;</div>
+                                <div class="key finger-4" data-key="'">'</div>
+                                <div class="key wide-3" data-key="Enter">Enter</div>
+                            </div>
+                            <div class="key-row">
+                                <div class="key wide-3" data-key="Shift">Shift</div>
+                                <div class="key finger-4" data-key="z">Z</div>
+                                <div class="key finger-3" data-key="x">X</div>
+                                <div class="key finger-2" data-key="c">C</div>
+                                <div class="key finger-1" data-key="v">V</div>
+                                <div class="key finger-1" data-key="b">B</div>
+                                <div class="key finger-5" data-key="n">N</div>
+                                <div class="key finger-5" data-key="m">M</div>
+                                <div class="key finger-4" data-key=",">,</div>
+                                <div class="key finger-3" data-key=".">.</div>
+                                <div class="key finger-4" data-key="/">/</div>
+                                <div class="key wide-3" data-key="Shift">Shift</div>
+                            </div>
+                            <div class="key-row">
+                                <div class="key wide-2">Ctrl</div>
+                                <div class="key wide-1">Alt</div>
+                                <div class="key space-bar" data-key=" ">Space</div>
+                                <div class="key wide-1">Alt</div>
+                                <div class="key wide-2">Ctrl</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== TEST TAB ======== -->
+            <div class="tab-section" id="testTab">
+                <div class="mode-selector">
+                    <span class="mode-label">Mode</span>
+                    <button class="mode-btn active" data-test-mode="timed">⏱ Timed</button>
+                    <button class="mode-btn" data-test-mode="words">📝 Word Count</button>
+                    <button class="mode-btn" data-test-mode="quote">💬 Quote</button>
+                    <button class="mode-btn" data-test-mode="zen">🌊 Zen</button>
+                    <div class="divider"></div>
+                    <span class="mode-label" id="timeLabelArea">Duration</span>
+                    <button class="word-count-btn active" data-duration="15">15s</button>
+                    <button class="word-count-btn" data-duration="30">30s</button>
+                    <button class="word-count-btn" data-duration="60">60s</button>
+                    <button class="word-count-btn" data-duration="120">2min</button>
+                    <div class="divider" id="wordCountDivider" style="display:none"></div>
+                    <button class="word-count-btn" data-wordcount="10" style="display:none">10w</button>
+                    <button class="word-count-btn" data-wordcount="25" style="display:none">25w</button>
+                    <button class="word-count-btn" data-wordcount="50" style="display:none">50w</button>
+                    <button class="word-count-btn" data-wordcount="100" style="display:none">100w</button>
+                </div>
+
+                <div class="typing-container" id="testContainer">
+                    <!-- Timer -->
+                    <div class="timer-display" id="timerDisplay">
+                        <div class="timer-circle">
+                            <svg class="timer-svg" viewBox="0 0 90 90">
+                                <defs>
+                                    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" style="stop-color:#6C63FF"/>
+                                        <stop offset="100%" style="stop-color:#43E97B"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle class="timer-track" cx="45" cy="45" r="40"/>
+                                <circle class="timer-progress" cx="45" cy="45" r="40" id="timerProgressCircle"/>
+                            </svg>
+                            <div class="timer-text">
+                                <div class="timer-number" id="timerDisplay2">15</div>
+                                <div class="timer-sub">sec</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Metrics -->
+                    <div class="live-metrics">
+                        <div class="live-metric highlighted">
+                            <div class="live-metric-value wpm-value" id="testWpm">0</div>
+                            <div class="live-metric-label">WPM</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value acc-value" id="testAcc">100%</div>
+                            <div class="live-metric-label">Accuracy</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value err-value" id="testErrors">0</div>
+                            <div class="live-metric-label">Errors</div>
+                        </div>
+                        <div class="live-metric">
+                            <div class="live-metric-value" id="testCombo">0x</div>
+                            <div class="live-metric-label">Combo</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-info">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-pct" id="testProgressPct">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="testProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Text Display -->
+                    <div class="text-display" id="testDisplay" tabindex="0">
+                        Click to start or press any key
+                    </div>
+
+                    <!-- Hidden Input -->
+                    <input type="text" class="typing-input" id="testInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+                    <!-- Controls -->
+                    <div class="controls">
+                        <button class="btn btn-primary" id="testStartBtn">
+                            <i class="fas fa-play"></i> Start Test
+                        </button>
+                        <button class="btn btn-secondary" id="testRestartBtn">
+                            <i class="fas fa-redo"></i> Restart
+                        </button>
+                        <div class="controls-right">
+                            <span class="kbd">Tab</span>
+                            <span style="font-size:12px;color:var(--text-muted)">to restart</span>
+                            <span style="font-size:12px;color:var(--text-muted);margin-left:8px">|</span>
+                            <span class="kbd" style="margin-left:8px">Esc</span>
+                            <span style="font-size:12px;color:var(--text-muted)">to stop</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="results-panel" id="resultsPanel">
+                    <div class="results-header">
+                        <span class="results-emoji" id="resultsEmoji">🏆</span>
+                        <h2 class="results-title" id="resultsTitle">Excellent Performance!</h2>
+                        <p class="results-sub" id="resultsSub">Here's your detailed breakdown</p>
+                    </div>
+
+                    <div class="results-grid">
+                        <div class="result-card wpm-card">
+                            <div class="result-card-icon">⚡</div>
+                            <div class="result-card-value" id="rWpm">0</div>
+                            <div class="result-card-label">Words Per Minute</div>
+                        </div>
+                        <div class="result-card acc-card">
+                            <div class="result-card-icon">🎯</div>
+                            <div class="result-card-value" id="rAcc">0%</div>
+                            <div class="result-card-label">Accuracy</div>
+                        </div>
+                        <div class="result-card time-card">
+                            <div class="result-card-icon">⏱</div>
+                            <div class="result-card-value" id="rTime">0s</div>
+                            <div class="result-card-label">Time Taken</div>
+                        </div>
+                        <div class="result-card err-card">
+                            <div class="result-card-icon">❌</div>
+                            <div class="result-card-value" id="rErrors">0</div>
+                            <div class="result-card-label">Errors Made</div>
+                        </div>
+                        <div class="result-card chars-card">
+                            <div class="result-card-icon">🔤</div>
+                            <div class="result-card-value" id="rChars">0</div>
+                            <div class="result-card-label">Chars Typed</div>
+                        </div>
+                        <div class="result-card score-card">
+                            <div class="result-card-icon">⭐</div>
+                            <div class="result-card-value" id="rScore">0</div>
+                            <div class="result-card-label">Final Score</div>
+                        </div>
+                    </div>
+
+                    <!-- WPM Chart -->
+                    <div class="wpm-chart-wrapper">
+                        <div class="section-title">WPM Progress Chart</div>
+                        <div class="chart-area" id="wpmChart"></div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="controls" style="justify-content:center;">
+                        <button class="btn btn-primary" id="retryBtn">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
+                        <button class="btn btn-success" id="newTestBtn">
+                            <i class="fas fa-random"></i> New Test
+                        </button>
+                        <button class="btn btn-secondary" id="shareBtn">
+                            <i class="fas fa-share-alt"></i> Share Result
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Challenge Section -->
+                <div class="mt-32">
+                    <div class="section-title">⚔️ Daily Challenges</div>
+                    <div class="challenge-grid">
+                        <div class="challenge-card easy" data-challenge="easy">
+                            <span class="challenge-badge">Easy</span>
+                            <div class="challenge-icon">🌱</div>
+                            <div class="challenge-name">Beginner Sprint</div>
+                            <div class="challenge-desc">Reach 30 WPM with 95% accuracy in 30 seconds</div>
+                        </div>
+                        <div class="challenge-card medium" data-challenge="medium">
+                            <span class="challenge-badge">Medium</span>
+                            <div class="challenge-icon">🔥</div>
+                            <div class="challenge-name">Speed Demon</div>
+                            <div class="challenge-desc">Achieve 60 WPM with 90% accuracy in 60 seconds</div>
+                        </div>
+                        <div class="challenge-card hard" data-challenge="hard">
+                            <span class="challenge-badge">Hard</span>
+                            <div class="challenge-icon">💀</div>
+                            <div class="challenge-name">Elite Typist</div>
+                            <div class="challenge-desc">Hit 100 WPM with 98% accuracy in 60 seconds</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== STATS TAB ======== -->
+            <div class="tab-section" id="historyTab">
+                <div style="display:grid;grid-template-columns:1fr 320px;gap:24px;">
+                    <!-- Left: History -->
+                    <div>
+                        <div class="section-title">📊 Recent Tests</div>
+                        <div class="history-list" id="historyList">
+                            <div style="text-align:center;padding:60px;color:var(--text-muted);font-size:14px;">
+                                <div style="font-size:48px;margin-bottom:16px;">📝</div>
+                                Complete a test to see your history here
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Achievements -->
+                    <div>
+                        <div class="section-title" style="font-size:14px;">🏆 Achievements</div>
+                        <div class="achievements-grid">
+                            <div class="achievement" id="ach-firstTest">
+                                <div class="achievement-icon">🎯</div>
+                                <div class="achievement-name">First Test</div>
+                            </div>
+                            <div class="achievement" id="ach-wpm30">
+                                <div class="achievement-icon">⚡</div>
+                                <div class="achievement-name">30 WPM</div>
+                            </div>
+                            <div class="achievement" id="ach-wpm60">
+                                <div class="achievement-icon">🔥</div>
+                                <div class="achievement-name">60 WPM</div>
+                            </div>
+                            <div class="achievement" id="ach-wpm100">
+                                <div class="achievement-icon">💎</div>
+                                <div class="achievement-name">100 WPM</div>
+                            </div>
+                            <div class="achievement" id="ach-perfect">
+                                <div class="achievement-icon">🏆</div>
+                                <div class="achievement-name">100% Acc</div>
+                            </div>
+                            <div class="achievement" id="ach-streak5">
+                                <div class="achievement-icon">🌟</div>
+                                <div class="achievement-name">5 Day Streak</div>
+                            </div>
+                            <div class="achievement" id="ach-tests10">
+                                <div class="achievement-icon">📚</div>
+                                <div class="achievement-name">10 Tests</div>
+                            </div>
+                            <div class="achievement" id="ach-tests50">
+                                <div class="achievement-icon">👑</div>
+                                <div class="achievement-name">50 Tests</div>
+                            </div>
+                        </div>
+
+                        <!-- Personal Bests -->
+                        <div style="margin-top:24px;">
+                            <div class="section-title" style="font-size:14px;">🎖️ Personal Bests</div>
+                            <div style="display:flex;flex-direction:column;gap:10px;" id="personalBests">
+                                <div style="display:flex;justify-content:space-between;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                                    <span style="font-size:13px;color:var(--text-secondary);">⚡ Best WPM</span>
+                                    <span style="font-family:var(--font-mono);font-size:13px;color:var(--accent);" id="pbWpm">—</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                                    <span style="font-size:13px;color:var(--text-secondary);">🎯 Best Accuracy</span>
+                                    <span style="font-family:var(--font-mono);font-size:13px;color:var(--primary-light);" id="pbAcc">—</span>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);">
+                                    <span style="font-size:13px;color:var(--text-secondary);">🔥 Longest Streak</span>
+                                    <span style="font-family:var(--font-mono);font-size:13px;color:var(--secondary);" id="pbStreak">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="footer-inner">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span>⌨️</span>
+                    <span style="font-weight:600;color:var(--text-secondary);">TypeMaster Pro</span>
+                    <span>— Built for speed seekers</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#">About</a>
+                    <a href="#">Privacy</a>
+                    <a href="#">Keyboard Shortcuts</a>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">v2.0.0 • HTML/CSS/JS</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================== JAVASCRIPT ===================== -->
+    <script>
+    (() => {
+        'use strict';
+
+        // =============================================
+        //  DATA & STATE
+        // =============================================
+        const WORD_POOLS = {
+            common: ['the','be','to','of','and','a','in','that','have','it','for','not','on','with','he','as','you','do','at','this','but','his','by','from','they','we','say','her','she','or','an','will','my','one','all','would','there','their','what','so','up','out','if','about','who','get','which','go','me','when','make','can','like','time','no','just','him','know','take','people','into','year','your','good','some','could','them','see','other','than','then','now','look','only','come','its','over','think','also','back','after','use','two','how','our','work','first','well','way','even','new','want','because','any','these','give','day','most','us'],
+            sentences: [
+                'The quick brown fox jumps over the lazy dog.',
+                'Pack my box with five dozen liquor jugs.',
+                'How vexingly quick daft zebras jump.',
+                'The five boxing wizards jump quickly.',
+                'Sphinx of black quartz, judge my vow.',
+                'Two driven jocks help fax my big quiz.',
+                'The job requires extra pluck and zeal from every young wage earner.',
+                'A mad boxer shot a quick, gloved jab to the jaw of his dizzy opponent.',
+                'Watching a joyful flame, Kaz quickly improved his very best dexterous fingers.',
+                'Technology is best when it brings people together and sparks innovation.',
+                'Practice makes perfect; the more you type, the faster you will become.',
+                'Success is not final, failure is not fatal: it is the courage to continue that counts.',
+                'The secret of getting ahead is getting started with small consistent steps every day.',
+                'Quality is not an act, it is a habit that must be developed through daily practice.',
+                'Keep your face always toward the sunshine and shadows will fall behind you.',
+            ],
+            homeRow: 'asdf jkl; asdfjkl; fjfj dkdk slsl a;a; fads lass flask ask fall all sad glad add flask dad add jab has hall',
+            topRow: 'qwerty uiop qwer tyui op qp wu yrp tie pie rye rope wire wore pore yore',
+            bottomRow: 'zxcvbnm zxcv bnm zb xc vn cm buzz calm vibe name zone mix',
+            numbers: '1234567890 123 456 789 100 2048 1337 3.14 42 2024 password123 hello123',
+            symbols: '!@#$%^&*() []{}|;:,.<>? special chars test !hello @world #tag $money',
+            quotes: [
+                { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+                { text: "Innovation distinguishes between a leader and a follower.", author: "Steve Jobs" },
+                { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs" },
+                { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+                { text: "Code is like humor. When you have to explain it, it's bad.", author: "Cory House" },
+                { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+                { text: "Experience is the name everyone gives to their mistakes.", author: "Oscar Wilde" },
+                { text: "In order to be irreplaceable, one must always be different.", author: "Coco Chanel" },
+                { text: "The best time to plant a tree was twenty years ago. The second best time is now.", author: "Chinese Proverb" },
+                { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+            ]
+        };
+
+        const LESSON_TEXTS = {
+            home: WORD_POOLS.homeRow,
+            top: WORD_POOLS.topRow,
+            bottom: WORD_POOLS.bottomRow,
+            numbers: WORD_POOLS.numbers,
+            symbols: WORD_POOLS.symbols,
+            words: () => generateWordText(40),
+            sentences: () => WORD_POOLS.sentences[Math.floor(Math.random() * WORD_POOLS.sentences.length)],
+            custom: null
+        };
+
+        function generateWordText(count) {
+            const words = [];
+            for (let i = 0; i < count; i++) {
+                words.push(WORD_POOLS.common[Math.floor(Math.random() * WORD_POOLS.common.length)]);
+            }
+            return words.join(' ');
+        }
+
+        function generateTestText(mode, duration, wordCount) {
+            if (mode === 'quote') {
+                return WORD_POOLS.quotes[Math.floor(Math.random() * WORD_POOLS.quotes.length)].text;
+            }
+            if (mode === 'zen') {
+                return generateWordText(200);
+            }
+            if (mode === 'words') {
+                return generateWordText(wordCount || 25);
+            }
+            // timed
+            const count = duration <= 15 ? 30 : duration <= 30 ? 60 : duration <= 60 ? 120 : 250;
+            return generateWordText(count);
+        }
+
+        // =============================================
+        //  STORAGE
+        // =============================================
+        const Storage = {
+            get(key, def) {
+                try { const v = localStorage.getItem('tm_' + key); return v ? JSON.parse(v) : def; } catch { return def; }
+            },
+            set(key, val) {
+                try { localStorage.setItem('tm_' + key, JSON.stringify(val)); } catch {}
+            }
+        };
+
+        // =============================================
+        //  APP STATE
+        // =============================================
+        const state = {
+            // Global stats
+            bestWpm: Storage.get('bestWpm', 0),
+            totalTests: Storage.get('totalTests', 0),
+            streak: Storage.get('streak', 0),
+            history: Storage.get('history', []),
+            achievements: Storage.get('achievements', {}),
+            settings: Storage.get('settings', {
+                sound: true, keyboard: true, stopOnError: false, confidence: false, smoothCaret: true, particles: true, fontSize: 20
+            }),
+
+            // Practice
+            practiceText: '',
+            practiceCurrentIndex: 0,
+            practiceErrors: 0,
+            practiceCorrect: 0,
+            practiceRunning: false,
+            practiceStartTime: null,
+            practiceTimerInterval: null,
+            practiceLesson: 'home',
+            practiceWpmHistory: [],
+
+            // Test
+            testText: '',
+            testCurrentIndex: 0,
+            testErrors: 0,
+            testCorrect: 0,
+            testRunning: false,
+            testStartTime: null,
+            testTimerInterval: null,
+            testMode: 'timed',
+            testDuration: 15,
+            testWordCount: 25,
+            testTimeLeft: 15,
+            testTotalSeconds: 15,
+            testWpmHistory: [],
+            testCombo: 0,
+            testMaxCombo: 0,
+        };
+
+        // =============================================
+        //  DOM ELEMENTS
+        // =============================================
+        const $ = id => document.getElementById(id);
+        const $$ = sel => document.querySelectorAll(sel);
+
+        // =============================================
+        //  AUDIO ENGINE
+        // =============================================
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(type) {
+            if (!state.settings.sound) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioCtx();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                } else if (type === 'complete') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                }
+
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.4);
+            } catch {}
+        }
+
+        // =============================================
+        //  PARTICLES
+        // =============================================
+        function spawnParticle(char, x, y) {
+            if (!state.settings.particles) return;
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.color = `hsl(${Math.random() * 60 + 100}, 80%, 65%)`;
+            p.textContent = char;
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 1000);
+        }
+
+        // =============================================
+        //  TOAST
+        // =============================================
+        function showToast(msg, type = 'info', duration = 3000) {
+            const container = $('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: '✓', error: '✗', info: 'ℹ' };
+            toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastIn 0.4s ease reverse';
+                setTimeout(() => toast.remove(), 400);
+            }, duration);
+        }
+
+        // =============================================
+        //  NAVIGATION
+        // =============================================
+        function initNav() {
+            $$('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    $$('.nav-tab').forEach(t => t.classList.remove('active'));
+                    $$('.tab-section').forEach(s => s.classList.remove('active'));
+                    tab.classList.add('active');
+                    $(`${tab.dataset.tab}Tab`).classList.add('active');
+                    if (tab.dataset.tab === 'history') renderHistory();
+                });
+            });
+        }
+
+        // =============================================
+        //  RENDER TEXT WITH CHARS
+        // =============================================
+        function renderText(text, container, currentIndex, errors) {
+            container.innerHTML = '';
+            container.classList.add('has-text');
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'char';
+                const ch = text[i] === ' ' ? '\u00A0' : text[i];
+                span.textContent = ch;
+                span.dataset.index = i;
+
+                if (i < currentIndex) {
+                    // Check if this char was typed correctly
+                    span.classList.add('correct');
+                } else if (i === currentIndex) {
+                    span.classList.add('current');
+                } else {
+                    span.classList.add('untyped');
+                }
+                container.appendChild(span);
+            }
+        }
+
+        function updateCharDisplay(container, text, typedIndex, isCorrect) {
+            const chars = container.querySelectorAll('.char');
+            if (!chars.length) return;
+
+            // Remove current from old
+            chars.forEach(c => c.classList.remove('current'));
+
+            if (typedIndex < chars.length) {
+                chars[typedIndex].classList.add('current');
+            }
+        }
+
+        function markChar(container, index, correct) {
+            const chars = container.querySelectorAll('.char');
+            if (chars[index]) {
+                chars[index].classList.remove('current', 'correct', 'incorrect', 'untyped');
+                chars[index].classList.add(correct ? 'correct' : 'incorrect');
+            }
+        }
+
+        // =============================================
+        //  VIRTUAL KEYBOARD
+        // =============================================
+        function pressKey(key) {
+            if (!state.settings.keyboard) return;
+            const k = key.toLowerCase();
+            const keyEl = document.querySelector(`[data-key="${k}"]`) ||
+                          document.querySelector(`[data-key="${key}"]`);
+            if (keyEl) {
+                keyEl.classList.add('active');
+                setTimeout(() => keyEl.classList.remove('active'), 120);
+            }
+        }
+
+        function highlightNextKey(char) {
+            $$('.key').forEach(k => k.classList.remove('highlighted'));
+            if (!char) return;
+            const k = char.toLowerCase();
+            const keyEl = document.querySelector(`[data-key="${k}"]`) ||
+                          document.querySelector(`[data-key="${char}"]`);
+            if (keyEl) keyEl.classList.add('highlighted');
+        }
+
+        // =============================================
+        //  PRACTICE MODE
+        // =============================================
+        let practiceCharsTyped = [];
+
+        function initPractice() {
+            loadPracticeLesson(state.practiceLesson);
+            setupPracticeInput();
+            setupPracticeLessonBtns();
+
+            $('practiceStartBtn').addEventListener('click', startPractice);
+            $('practiceRestartBtn').addEventListener('click', restartPractice);
+            $('practiceNewTextBtn').addEventListener('click', () => {
+                loadPracticeLesson(state.practiceLesson);
+                showToast('New text loaded!', 'info', 2000);
+            });
+        }
+
+        function loadPracticeLesson(lesson) {
+            const src = LESSON_TEXTS[lesson];
+            state.practiceText = typeof src === 'function' ? src() : (src || generateWordText(30));
+            state.practiceCurrentIndex = 0;
+            state.practiceErrors = 0;
+            state.practiceCorrect = 0;
+            practiceCharsTyped = [];
+            resetPracticeUI();
+            renderText(state.practiceText, $('practiceDisplay'), 0, 0);
+            highlightNextKey(state.practiceText[0]);
+        }
+
+        function resetPracticeUI() {
+            stopPractice();
+            $('practiceWpm').textContent = '0';
+            $('practiceAcc').textContent = '100%';
+            $('practiceErrors').textContent = '0';
+            $('practiceTime').textContent = '0s';
+            $('practiceProgressFill').style.width = '0%';
+            $('practiceProgressPct').textContent = '0%';
+            $('practiceInput').value = '';
+        }
+
+        function setupPracticeInput() {
+            const display = $('practiceDisplay');
+            const input = $('practiceInput');
+
+            display.addEventListener('click', () => {
+                input.focus();
+                if (!state.practiceRunning && state.practiceText) startPractice();
+            });
+
+            document.addEventListener('keydown', e => {
+                if (document.activeElement === $('testInput')) return;
+                if ($('practiceTab').classList.contains('active')) {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        restartPractice();
+                    }
+                    if (!state.practiceRunning && !['Tab','Escape','F1','F2','F3','F4','F5'].includes(e.key)) {
+                        input.focus();
+                        startPractice();
+                    }
+                }
+            });
+
+            input.addEventListener('input', handlePracticeInput);
+        }
+
+        function handlePracticeInput(e) {
+            if (!state.practiceRunning) return;
+
+            const input = $('practiceInput');
+            const typed = input.value;
+            const text = state.practiceText;
+
+            if (typed.length === 0) return;
+
+            const lastTyped = typed[typed.length - 1];
+            const expectedChar = text[state.practiceCurrentIndex];
+            const isCorrect = lastTyped === expectedChar;
+
+            if (state.settings.stopOnError && !isCorrect) {
+                input.value = typed.slice(0, -1);
+                playSound('error');
+                shakeElement($('practiceDisplay'));
+                return;
+            }
+
+            if (state.settings.confidence && !isCorrect) {
+                state.practiceErrors++;
+                practiceCharsTyped.push({ char: lastTyped, correct: false });
+                markChar($('practiceDisplay'), state.practiceCurrentIndex, false);
+                state.practiceCurrentIndex++;
+                playSound('error');
+            } else if (isCorrect) {
+                practiceCharsTyped.push({ char: lastTyped, correct: true });
+                markChar($('practiceDisplay'), state.practiceCurrentIndex, true);
+                state.practiceCorrect++;
+                state.practiceCurrentIndex++;
+                playSound('correct');
+                // Particle
+                const charEl = $('practiceDisplay').querySelectorAll('.char')[state.practiceCurrentIndex - 1];
+                if (charEl) {
+                    const rect = charEl.getBoundingClientRect();
+                    if (Math.random() < 0.3) spawnParticle(lastTyped, rect.left, rect.top);
+                }
+            } else {
+                practiceCharsTyped.push({ char: lastTyped, correct: false });
+                markChar($('practiceDisplay'), state.practiceCurrentIndex, false);
+                state.practiceErrors++;
+                state.practiceCurrentIndex++;
+                playSound('error');
+            }
+
+            // Update current marker
+            const chars = $('practiceDisplay').querySelectorAll('.char');
+            chars.forEach(c => c.classList.remove('current'));
+            if (state.practiceCurrentIndex < chars.length) {
+                chars[state.practiceCurrentIndex].classList.add('current');
+                chars[state.practiceCurrentIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                highlightNextKey(text[state.practiceCurrentIndex]);
+            }
+
+            // Update progress
+            const pct = Math.round((state.practiceCurrentIndex / text.length) * 100);
+            $('practiceProgressFill').style.width = pct + '%';
+            $('practiceProgressPct').textContent = pct + '%';
+
+            // Update accuracy live
+            const totalTyped = state.practiceCorrect + state.practiceErrors;
+            const acc = totalTyped > 0 ? Math.round((state.practiceCorrect / totalTyped) * 100) : 100;
+            $('practiceAcc').textContent = acc + '%';
+            $('practiceErrors').textContent = state.practiceErrors;
+
+            // Complete?
+            if (state.practiceCurrentIndex >= text.length) {
+                completePractice();
+            }
+
+            // Reset input to keep it clean
+            input.value = '';
+        }
+
+        function startPractice() {
+            if (state.practiceRunning) return;
+            state.practiceRunning = true;
+            state.practiceStartTime = Date.now();
+            $('practiceInput').focus();
+
+            state.practiceTimerInterval = setInterval(() => {
+                if (!state.practiceRunning) return;
+                const elapsed = (Date.now() - state.practiceStartTime) / 1000;
+                $('practiceTime').textContent = Math.floor(elapsed) + 's';
+                const wpm = Math.round((state.practiceCorrect / 5) / (elapsed / 60));
+                $('practiceWpm').textContent = isFinite(wpm) ? wpm : 0;
+            }, 500);
+        }
+
+        function stopPractice() {
+            state.practiceRunning = false;
+            clearInterval(state.practiceTimerInterval);
+        }
+
+        function restartPractice() {
+            stopPractice();
+            loadPracticeLesson(state.practiceLesson);
+            $('practiceInput').focus();
+        }
+
+        function completePractice() {
+            stopPractice();
+            const elapsed = (Date.now() - state.practiceStartTime) / 1000;
+            const wpm = Math.round((state.practiceCorrect / 5) / (elapsed / 60));
+            const acc = Math.round((state.practiceCorrect / (state.practiceCorrect + state.practiceErrors)) * 100);
+            playSound('complete');
+            showToast(`Practice complete! ${wpm} WPM | ${acc}% accuracy 🎉`, 'success', 5000);
+
+            // Wait a moment then reload
+            setTimeout(() => {
+                loadPracticeLesson(state.practiceLesson);
+            }, 2000);
+        }
+
+        function setupPracticeLessonBtns() {
+            $$('[data-lesson]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.lesson === 'custom') {
+                        const text = prompt('Enter your custom practice text:');
+                        if (text && text.trim()) {
+                            LESSON_TEXTS.custom = text.trim();
+                            state.practiceLesson = 'custom';
+                        } else return;
+                    } else {
+                        state.practiceLesson = btn.dataset.lesson;
+                    }
+                    $$('[data-lesson]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    loadPracticeLesson(state.practiceLesson);
+                    showToast(`Lesson changed: ${btn.textContent.trim()}`, 'info', 2000);
+                });
+            });
+        }
+
+        // =============================================
+        //  TEST MODE
+        // =============================================
+        let testCharsTyped = [];
+
+        function initTest() {
+            setupTestMode();
+            setupTestDuration();
+            setupTestInput();
+            loadTestText();
+
+            $('testStartBtn').addEventListener('click', startTest);
+            $('testRestartBtn').addEventListener('click', restartTest);
+            $('retryBtn').addEventListener('click', restartTest);
+            $('newTestBtn').addEventListener('click', () => { loadTestText(); restartTest(); });
+            $('shareBtn').addEventListener('click', shareResult);
+
+            $$('[data-challenge]').forEach(card => {
+                card.addEventListener('click', () => {
+                    const c = card.dataset.challenge;
+                    const configs = {
+                        easy: { mode: 'timed', duration: 30 },
+                        medium: { mode: 'timed', duration: 60 },
+                        hard: { mode: 'timed', duration: 60 }
+                    };
+                    const cfg = configs[c];
+                    state.testMode = cfg.mode;
+                    state.testDuration = cfg.duration;
+                    state.testTimeLeft = cfg.duration;
+                    state.testTotalSeconds = cfg.duration;
+                    loadTestText();
+                    updateTimerDisplay();
+                    showTestPanel();
+                    showToast(`Challenge started: ${card.querySelector('.challenge-name').textContent}`, 'info', 3000);
+                    // Switch to test tab
+                    $$('.nav-tab').forEach(t => t.classList.remove('active'));
+                    $$('.tab-section').forEach(s => s.classList.remove('active'));
+                    document.querySelector('[data-tab="test"]').classList.add('active');
+                    $('testTab').classList.add('active');
+                });
+            });
+        }
+
+        function showTestPanel() {
+            $('testContainer').style.display = '';
+            $('resultsPanel').classList.remove('visible');
+        }
+
+        function setupTestMode() {
+            $$('[data-test-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $$('[data-test-mode]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.testMode = btn.dataset.testMode;
+
+                    const isDuration = ['timed', 'zen'].includes(state.testMode);
+                    const isWords = state.testMode === 'words';
+
+                    $$('[data-duration]').forEach(b => b.style.display = isDuration ? '' : 'none');
+                    $$('[data-wordcount]').forEach(b => b.style.display = isWords ? '' : 'none');
+                    $('timeLabelArea').textContent = isDuration ? 'Duration' : isWords ? 'Words' : 'Options';
+                    $('wordCountDivider').style.display = isWords ? '' : 'none';
+                    $('timerDisplay').style.display = ['timed'].includes(state.testMode) ? '' : 'none';
+
+                    loadTestText();
+                    resetTestUI();
+                });
+            });
+        }
+
+        function setupTestDuration() {
+            $$('[data-duration]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $$('[data-duration]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.testDuration = parseInt(btn.dataset.duration);
+                    state.testTimeLeft = state.testDuration;
+                    state.testTotalSeconds = state.testDuration;
+                    updateTimerDisplay();
+                    loadTestText();
+                    resetTestUI();
+                });
+            });
+
+            $$('[data-wordcount]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $$('[data-wordcount]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.testWordCount = parseInt(btn.dataset.wordcount);
+                    loadTestText();
+                    resetTestUI();
+                });
+            });
+        }
+
+        function setupTestInput() {
+            const display = $('testDisplay');
+            const input = $('testInput');
+
+            display.addEventListener('click', () => {
+                input.focus();
+                if (!state.testRunning && state.testText) startTest();
+            });
+
+            document.addEventListener('keydown', e => {
+                if (document.activeElement === $('practiceInput')) return;
+                if ($('testTab').classList.contains('active')) {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        restartTest();
+                    }
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        if (state.testRunning) endTest();
+                    }
+                    if (!state.testRunning && !['Tab','Escape','F1','F2','F3','F4','F5'].includes(e.key) && !$('resultsPanel').classList.contains('visible')) {
+                        input.focus();
+                        startTest();
+                    }
+                }
+            });
+
+            input.addEventListener('input', handleTestInput);
+        }
+
+        function handleTestInput(e) {
+            if (!state.testRunning) return;
+
+            const input = $('testInput');
+            const typed = input.value;
+            const text = state.testText;
+
+            if (typed.length === 0) return;
+
+            const lastTyped = typed[typed.length - 1];
+            const expectedChar = text[state.testCurrentIndex];
+            const isCorrect = lastTyped === expectedChar;
+
+            if (state.settings.stopOnError && !isCorrect) {
+                input.value = typed.slice(0, -1);
+                playSound('error');
+                shakeElement($('testDisplay'));
+                return;
+            }
+
+            if (isCorrect) {
+                markChar($('testDisplay'), state.testCurrentIndex, true);
+                state.testCorrect++;
+                state.testCurrentIndex++;
+                state.testCombo++;
+                if (state.testCombo > state.testMaxCombo) state.testMaxCombo = state.testCombo;
+                playSound('correct');
+                const charEl = $('testDisplay').querySelectorAll('.char')[state.testCurrentIndex - 1];
+                if (charEl) {
+                    const rect = charEl.getBoundingClientRect();
+                    if (Math.random() < 0.2) spawnParticle(lastTyped, rect.left, rect.top);
+                }
+            } else {
+                markChar($('testDisplay'), state.testCurrentIndex, false);
+                state.testErrors++;
+                state.testCurrentIndex++;
+                state.testCombo = 0;
+                playSound('error');
+                shakeElement($('testDisplay'), true);
+            }
+
+            // Update current
+            const chars = $('testDisplay').querySelectorAll('.char');
+            chars.forEach(c => c.classList.remove('current'));
+            if (state.testCurrentIndex < chars.length) {
+                chars[state.testCurrentIndex].classList.add('current');
+                chars[state.testCurrentIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+
+            // Update progress
+            const pct = Math.round((state.testCurrentIndex / text.length) * 100);
+            $('testProgressFill').style.width = Math.min(pct, 100) + '%';
+            $('testProgressPct').textContent = Math.min(pct, 100) + '%';
+
+            // Update combo
+            $('testCombo').textContent = state.testCombo + 'x';
+
+            // Accuracy
+            const totalTyped = state.testCorrect + state.testErrors;
+            const acc = totalTyped > 0 ? Math.round((state.testCorrect / totalTyped) * 100) : 100;
+            $('testAcc').textContent = acc + '%';
+            $('testErrors').textContent = state.testErrors;
+
+            // WPM
+            const elapsed = (Date.now() - state.testStartTime) / 1000 / 60;
+            const wpm = elapsed > 0 ? Math.round((state.testCorrect / 5) / elapsed) : 0;
+            $('testWpm').textContent = isFinite(wpm) ? wpm : 0;
+
+            input.value = '';
+
+            // Check if word-count mode complete
+            if (state.testMode === 'words' || state.testMode === 'quote') {
+                if (state.testCurrentIndex >= text.length) {
+                    endTest();
+                }
+            }
+        }
+
+        function loadTestText() {
+            state.testText = generateTestText(state.testMode, state.testDuration, state.testWordCount);
+            renderText(state.testText, $('testDisplay'), 0, 0);
+        }
+
+        function resetTestUI() {
+            stopTestTimer();
+            state.testCurrentIndex = 0;
+            state.testErrors = 0;
+            state.testCorrect = 0;
+            state.testCombo = 0;
+            state.testWpmHistory = [];
+            testCharsTyped = [];
+            state.testRunning = false;
+            $('testWpm').textContent = '0';
+            $('testAcc').textContent = '100%';
+            $('testErrors').textContent = '0';
+            $('testCombo').textContent = '0x';
+            $('testProgressFill').style.width = '0%';
+            $('testProgressPct').textContent = '0%';
+            $('testInput').value = '';
+            state.testTimeLeft = state.testDuration;
+            updateTimerDisplay();
+        }
+
+        function startTest() {
+            if (state.testRunning) return;
+            state.testRunning = true;
+            state.testStartTime = Date.now();
+            $('testInput').focus();
+
+            if (state.testMode === 'timed') {
+                startTestTimer();
+            }
+
+            // WPM sampling every second
+            state.testWpmSampleInterval = setInterval(() => {
+                if (!state.testRunning) return;
+                const elapsed = (Date.now() - state.testStartTime) / 1000 / 60;
+                const wpm = elapsed > 0 ? Math.round((state.testCorrect / 5) / elapsed) : 0;
+                state.testWpmHistory.push(isFinite(wpm) ? wpm : 0);
+            }, 1000);
+        }
+
+        function startTestTimer() {
+            state.testTimeLeft = state.testDuration;
+            updateTimerDisplay();
+
+            state.testTimerInterval = setInterval(() => {
+                state.testTimeLeft--;
+                updateTimerDisplay();
+                if (state.testTimeLeft <= 0) {
+                    endTest();
+                }
+            }, 1000);
+        }
+
+        function stopTestTimer() {
+            clearInterval(state.testTimerInterval);
+            clearInterval(state.testWpmSampleInterval);
+        }
+
+        function updateTimerDisplay() {
+            $('timerDisplay2').textContent = state.testTimeLeft;
+            const progress = state.testTotalSeconds > 0 
+                ? ((state.testTotalSeconds - state.testTimeLeft) / state.testTotalSeconds) * 251.2
+                : 0;
+            $('timerProgressCircle').style.strokeDashoffset = Math.max(0, 251.2 - progress);
+        }
+
+        function restartTest() {
+            stopTestTimer();
+            $('resultsPanel').classList.remove('visible');
+            $('testContainer').style.display = '';
+            loadTestText();
+            resetTestUI();
+            $('testInput').focus();
+        }
+
+        function endTest() {
+            stopTestTimer();
+            state.testRunning = false;
+
+            const elapsed = (Date.now() - state.testStartTime) / 1000;
+            const totalTyped = state.testCorrect + state.testErrors;
+            const wpm = elapsed > 0 ? Math.round((state.testCorrect / 5) / (elapsed / 60)) : 0;
+            const acc = totalTyped > 0 ? Math.round((state.testCorrect / totalTyped) * 100) : 100;
+            const score = Math.round(wpm * (acc / 100) * (1 + state.testMaxCombo * 0.01));
+
+            playSound('complete');
+            showResults({ wpm, acc, errors: state.testErrors, correct: state.testCorrect, elapsed, score });
+            saveTestResult({ wpm, acc, errors: state.testErrors, elapsed, score });
+            checkAchievements({ wpm, acc });
+        }
+
+        function showResults({ wpm, acc, errors, correct, elapsed, score }) {
+            $('resultsPanel').classList.add('visible');
+            $('testContainer').style.display = 'none';
+
+            // Emoji + message
+            let emoji, title, sub;
+            if (wpm >= 100) { emoji = '🏆'; title = 'Elite Typist!'; sub = 'You are in the top 1% of typists worldwide!'; }
+            else if (wpm >= 80) { emoji = '💎'; title = 'Expert Performance!'; sub = 'Outstanding! You type faster than 90% of people.'; }
+            else if (wpm >= 60) { emoji = '🔥'; title = 'Advanced Typist!'; sub = 'Great job! You\'re significantly above average.'; }
+            else if (wpm >= 40) { emoji = '⚡'; title = 'Good Progress!'; sub = 'Above average! Keep practicing to reach the next level.'; }
+            else if (wpm >= 20) { emoji = '👍'; title = 'Keep It Up!'; sub = 'You\'re getting there! Consistent practice leads to mastery.'; }
+            else { emoji = '🌱'; title = 'Just Getting Started!'; sub = 'Every expert was once a beginner. Keep going!'; }
+
+            $('resultsEmoji').textContent = emoji;
+            $('resultsTitle').textContent = title;
+            $('resultsSub').textContent = sub;
+
+            // Numbers with count-up animation
+            animateCount($('rWpm'), 0, wpm, 1200);
+            animateCount($('rAcc'), 0, acc, 1000, '%');
+            $('rTime').textContent = elapsed.toFixed(1) + 's';
+            $('rErrors').textContent = errors;
+            $('rChars').textContent = correct + errors;
+            animateCount($('rScore'), 0, score, 1500);
+
+            // Chart
+            renderWpmChart(state.testWpmHistory);
+        }
+
+        function animateCount(el, from, to, duration, suffix = '') {
+            const start = performance.now();
+            const update = (ts) => {
+                const elapsed = ts - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(from + (to - from) * eased) + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            };
+            requestAnimationFrame(update);
+        }
+
+        function renderWpmChart(wpmData) {
+            const chart = $('wpmChart');
+            chart.innerHTML = '';
+            if (!wpmData.length) {
+                chart.innerHTML = '<div style="width:100%;text-align:center;color:var(--text-muted);font-size:13px;align-self:center;">No data to display</div>';
+                return;
+            }
+            const max = Math.max(...wpmData, 1);
+            wpmData.forEach((wpm, i) => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                const heightPct = (wpm / max) * 100;
+                bar.style.height = heightPct + '%';
+                bar.dataset.wpm = wpm;
+                chart.appendChild(bar);
+            });
+        }
+
+        function saveTestResult({ wpm, acc, errors, elapsed, score }) {
+            // Update best
+            if (wpm > state.bestWpm) {
+                state.bestWpm = wpm;
+                Storage.set('bestWpm', wpm);
+                showToast(`🏆 New personal best: ${wpm} WPM!`, 'success', 5000);
+            }
+
+            state.totalTests++;
+            Storage.set('totalTests', state.totalTests);
+
+            // Update streak
+            const today = new Date().toDateString();
+            const lastTest = Storage.get('lastTestDate', null);
+            if (lastTest !== today) {
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                if (lastTest === yesterday) {
+                    state.streak++;
+                } else if (lastTest !== today) {
+                    state.streak = 1;
+                }
+                Storage.set('lastTestDate', today);
+                Storage.set('streak', state.streak);
+            }
+
+            // Add to history
+            const entry = {
+                wpm, acc, errors,
+                time: Math.round(elapsed),
+                score,
+                date: new Date().toLocaleString(),
+                mode: state.testMode,
+                duration: state.testDuration
+            };
+            state.history.unshift(entry);
+            if (state.history.length > 50) state.history.pop();
+            Storage.set('history', state.history);
+
+            // Update displays
+            updateGlobalStats();
+        }
+
+        function updateGlobalStats() {
+            $('bestWpmDisplay').textContent = state.bestWpm;
+            $('totalTestsDisplay').textContent = state.totalTests;
+            $('streakDisplay').textContent = state.streak;
+
+            if (state.history.length > 0) {
+                const avgAcc = Math.round(state.history.reduce((sum, h) => sum + h.acc, 0) / state.history.length);
+                $('avgAccDisplay').textContent = avgAcc + '%';
+            }
+        }
+
+        function checkAchievements({ wpm, acc }) {
+            const unlock = (id, msg) => {
+                if (!state.achievements[id]) {
+                    state.achievements[id] = true;
+                    Storage.set('achievements', state.achievements);
+                    const el = $('ach-' + id);
+                    if (el) el.classList.add('unlocked');
+                    showToast(`🏆 Achievement Unlocked: ${msg}!`, 'success', 4000);
+                }
+            };
+
+            if (state.totalTests >= 1) unlock('firstTest', 'First Test');
+            if (wpm >= 30) unlock('wpm30', '30 WPM');
+            if (wpm >= 60) unlock('wpm60', '60 WPM');
+            if (wpm >= 100) unlock('wpm100', '100 WPM');
+            if (acc === 100) unlock('perfect', '100% Accuracy');
+            if (state.streak >= 5) unlock('streak5', '5 Day Streak');
+            if (state.totalTests >= 10) unlock('tests10', '10 Tests');
+            if (state.totalTests >= 50) unlock('tests50', '50 Tests');
+        }
+
+        function renderHistory() {
+            const list = $('historyList');
+            if (!state.history.length) {
+                list.innerHTML = `<div style="text-align:center;padding:60px;color:var(--text-muted);font-size:14px;"><div style="font-size:48px;margin-bottom:16px;">📝</div>Complete a test to see your history here</div>`;
+                return;
+            }
+            list.innerHTML = '';
+            state.history.slice(0, 20).forEach((entry, i) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div class="history-rank ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other'}">${i + 1}</div>
+                    <div class="history-wpm">${entry.wpm}</div>
+                    <div class="history-details">
+                        <div class="history-detail">
+                            <div class="history-detail-value">${entry.acc}%</div>
+                            <div class="history-detail-label">Accuracy</div>
+                        </div>
+                        <div class="history-detail">
+                            <div class="history-detail-value">${entry.errors}</div>
+                            <div class="history-detail-label">Errors</div>
+                        </div>
+                        <div class="history-detail">
+                            <div class="history-detail-value">${entry.time}s</div>
+                            <div class="history-detail-label">Time</div>
+                        </div>
+                        <div class="history-detail">
+                            <div class="history-detail-value">${entry.score}</div>
+                            <div class="history-detail-label">Score</div>
+                        </div>
+                        <div class="history-detail">
+                            <div class="history-detail-value" style="text-transform:capitalize;">${entry.mode}</div>
+                            <div class="history-detail-label">Mode</div>
+                        </div>
+                    </div>
+                    <div class="history-date">${entry.date}</div>
+                `;
+                list.appendChild(item);
+            });
+
+            // Personal bests
+            if (state.history.length > 0) {
+                const bestWpm = Math.max(...state.history.map(h => h.wpm));
+                const bestAcc = Math.max(...state.history.map(h => h.acc));
+                $('pbWpm').textContent = bestWpm + ' WPM';
+                $('pbAcc').textContent = bestAcc + '%';
+                $('pbStreak').textContent = state.streak + ' days';
+            }
+
+            // Render unlocked achievements
+            Object.keys(state.achievements).forEach(id => {
+                const el = $('ach-' + id);
+                if (el) el.classList.add('unlocked');
+            });
+        }
+
+        // =============================================
+        //  SETTINGS
+        // =============================================
+        function initSettings() {
+            $('settingsBtn').addEventListener('click', () => $('settingsModal').classList.add('open'));
+            $('closeModal').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+            $('settingsModal').addEventListener('click', e => {
+                if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open');
+            });
+
+            // Sync toggles
+            $('soundToggle').checked = state.settings.sound;
+            $('keyboardToggle').checked = state.settings.keyboard;
+            $('stopOnErrorToggle').checked = state.settings.stopOnError;
+            $('confidenceToggle').checked = state.settings.confidence;
+            $('smoothCaretToggle').checked = state.settings.smoothCaret;
+            $('particleToggle').checked = state.settings.particles;
+            $('fontSizeRange').value = state.settings.fontSize;
+            $('fontSizeValue').textContent = state.settings.fontSize + 'px';
+
+            $('soundToggle').addEventListener('change', e => { state.settings.sound = e.target.checked; saveSettings(); });
+            $('keyboardToggle').addEventListener('change', e => {
+                state.settings.keyboard = e.target.checked;
+                $('keyboardWrapper').style.display = e.target.checked ? '' : 'none';
+                saveSettings();
+            });
+            $('stopOnErrorToggle').addEventListener('change', e => { state.settings.stopOnError = e.target.checked; saveSettings(); });
+            $('confidenceToggle').addEventListener('change', e => { state.settings.confidence = e.target.checked; saveSettings(); });
+            $('smoothCaretToggle').addEventListener('change', e => { state.settings.smoothCaret = e.target.checked; saveSettings(); });
+            $('particleToggle').addEventListener('change', e => { state.settings.particles = e.target.checked; saveSettings(); });
+            $('fontSizeRange').addEventListener('input', e => {
+                const size = e.target.value;
+                $('fontSizeValue').textContent = size + 'px';
+                $('practiceDisplay').style.fontSize = size + 'px';
+                $('testDisplay').style.fontSize = size + 'px';
+                state.settings.fontSize = parseInt(size);
+                saveSettings();
+            });
+
+            // Apply initial settings
+            if (!state.settings.keyboard) $('keyboardWrapper').style.display = 'none';
+            $('practiceDisplay').style.fontSize = state.settings.fontSize + 'px';
+            $('testDisplay').style.fontSize = state.settings.fontSize + 'px';
+        }
+
+        function saveSettings() {
+            Storage.set('settings', state.settings);
+        }
+
+        // =============================================
+        //  SHARE
+        // =============================================
+        function shareResult() {
+            const wpm = $('rWpm').textContent;
+            const acc = $('rAcc').textContent;
+            const text = `🎯 I just typed ${wpm} WPM with ${acc} accuracy on TypeMaster Pro! Can you beat me? #TypeMasterPro #Typing`;
+            if (navigator.share) {
+                navigator.share({ title: 'TypeMaster Pro Result', text });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Result copied to clipboard!', 'success', 2000);
+                });
+            }
+        }
+
+        // =============================================
+        //  SHAKE EFFECT
+        // =============================================
+        function shakeElement(el, subtle = false) {
+            el.style.animation = 'none';
+            el.offsetHeight;
+            if (subtle) {
+                el.style.borderColor = 'rgba(255, 101, 132, 0.6)';
+                setTimeout(() => el.style.borderColor = '', 200);
+            } else {
+                el.style.transform = 'translateX(-4px)';
+                setTimeout(() => el.style.transform = 'translateX(4px)', 50);
+                setTimeout(() => el.style.transform = 'translateX(-2px)', 100);
+                setTimeout(() => el.style.transform = '', 150);
+            }
+        }
+
+        // =============================================
+        //  KEYBOARD PRESS DETECTION
+        // =============================================
+        document.addEventListener('keydown', e => {
+            pressKey(e.key);
+        });
+
+        // =============================================
+        //  INIT
+        // =============================================
+        function init() {
+            initNav();
+            initPractice();
+            initTest();
+            initSettings();
+            updateGlobalStats();
+
+            // Restore achievements display
+            Object.keys(state.achievements).forEach(id => {
+                const el = $('ach-' + id);
+                if (el) el.classList.add('unlocked');
+            });
+
+            // Welcome toast
+            setTimeout(() => {
+                showToast('Welcome to TypeMaster Pro! 🚀 Start typing to begin.', 'info', 4000);
+            }, 1000);
+        }
+
+        // Run on DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+    })();
+    </script>
+</body>
+</html>
